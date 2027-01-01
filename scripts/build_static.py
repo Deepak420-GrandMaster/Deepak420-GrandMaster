@@ -58,6 +58,15 @@ PROJECTS = [
      ["SQL", "Window functions", "CTEs"], None),
 ]
 
+# the wide card under the grid (project-wide.svg)
+WIDE_PROJECT = (
+    "AlphaZero-Chess",
+    "A small, readable AlphaZero: tree search, a neural network and self-play, built step by step "
+    "in Google Colab. Chess training is in progress.",
+    ["Python", "PyTorch", "Tree search", "Self-play"],
+    "Self-taught Connect Four: 20 of 20 wins vs plain search",
+)
+
 SHARED_STYLE = f"""
       .sf {{ font-family: {SANS}; }}
       .eyebrow {{ font-size: 12px; font-weight: 600; letter-spacing: 1.6px; }}
@@ -172,6 +181,58 @@ def build_projects():
         (OUT / f"project-{i}.svg").write_text(svg, encoding="utf-8")
 
 
+def build_wide_project():
+    w, h = 990, 250
+    name, desc, tags, metric = WIDE_PROJECT
+    desc_svg = "".join(
+        f'<text class="sf" x="28" y="{98 + n * 20}" font-size="13.5" fill="{MUTED}">{esc(l)}</text>'
+        for n, l in enumerate(textwrap.wrap(desc, 84)[:2])
+    )
+    mw = len(metric) * 6.6 + 24
+    tx = 28
+    tag_svg = []
+    for t in tags:
+        tw = len(t) * 6.9 + 24
+        tag_svg.append(
+            f'<rect x="{tx:.1f}" y="{h - 54}" width="{tw:.1f}" height="26" rx="13" fill="{CHIP}" stroke="{CHIP_LINE}"/>'
+            f'<text class="sf" x="{tx + tw / 2:.1f}" y="{h - 37}" font-size="11.5" font-weight="500" fill="{INK2}" text-anchor="middle">{esc(t)}</text>'
+        )
+        tx += tw + 8
+
+    # a small search tree: every move tried, and the line the bot picked
+    dots = [(700, 120, 7), (860, 120, 7), (665, 185, 5), (725, 185, 5), (760, 185, 5), (835, 185, 5), (890, 185, 5)]
+    picks = [(780, 55, 10), (780, 120, 10), (800, 185, 8)]
+    circles = "".join(f'<circle cx="{x}" cy="{y}" r="{r}" fill="#CDBA9C"/>' for x, y, r in dots)
+    circles += "".join(f'<circle cx="{x}" cy="{y}" r="{r}" fill="{BRONZE_DK}"/>' for x, y, r in picks)
+
+    svg = f"""<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img" aria-label="{esc(name)}">
+  <defs>
+    <filter id="s" x="-10%" y="-10%" width="120%" height="130%">
+      <feDropShadow dx="0" dy="8" stdDeviation="9" flood-color="#6B5434" flood-opacity="0.10"/>
+    </filter>
+    <style>{SHARED_STYLE}
+      .card {{ animation: rise .8s cubic-bezier(.2,.8,.2,1) both; }}
+    </style>
+  </defs>
+  <g class="card" filter="url(#s)">
+    <rect x="6" y="4" width="{w - 12}" height="{h - 14}" rx="22" fill="{CARD}" stroke="{FRAME}"/>
+  </g>
+  <circle cx="46" cy="48" r="16" fill="{SAND}"/>
+  <path d="M40 44l-5 4 5 4M52 44l5 4-5 4" fill="none" stroke="{BRONZE}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <text class="sf" x="72" y="53" font-size="15" font-weight="700" fill="{INK}" letter-spacing="-0.2">{esc(name)}</text>
+  <path d="M{w - 40} 50l10 -10m0 0h-7m7 0v7" fill="none" stroke="{FAINT}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  {desc_svg}
+  <rect x="28" y="{h - 96}" width="{mw:.1f}" height="24" rx="12" fill="{SAND}"/>
+  <text class="sf" x="{28 + mw / 2:.1f}" y="{h - 80}" font-size="11.5" font-weight="700" fill="{BRONZE_DK}" text-anchor="middle">{esc(metric)}</text>
+  {"".join(tag_svg)}
+  <path d="M780 55L700 120M780 55L860 120M700 120L665 185M700 120L725 185M780 120L760 185M860 120L835 185M860 120L890 185" fill="none" stroke="{FRAME}" stroke-width="2"/>
+  <path d="M780 55V120L800 185" fill="none" stroke="{BRONZE}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  {circles}
+</svg>
+"""
+    (OUT / "project-wide.svg").write_text(svg, encoding="utf-8")
+
+
 def build_footer():
     svg = f"""<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="140" viewBox="0 0 1000 140" role="img" aria-label="Footer">
   <defs>
@@ -202,5 +263,6 @@ if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)
     build_stack()
     build_projects()
+    build_wide_project()
     build_footer()
     print("built static cards in", OUT)
