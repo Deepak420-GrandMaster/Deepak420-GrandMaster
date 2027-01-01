@@ -32,7 +32,7 @@
     <td width="33%"><a href="https://github.com/Deepak420-GrandMaster/SQL-Project"><img src="assets/project-6.svg" alt="SQL-Project" width="100%"/></a></td>
   </tr>
   <tr>
-    <td colspan="3"><a href="https://github.com/Deepak420-GrandMaster/AlphaZero-Chess-"><img src="assets/project-wide.svg" alt="AlphaZero-Chess" width="100%"/></a></td>
+    <td colspan="3"><a href="https://github.com/Deepak420-GrandMaster/AlphaZero-Chess"><img src="assets/project-wide.svg" alt="AlphaZero-Chess" width="100%"/></a></td>
   </tr>
 </table>
 
